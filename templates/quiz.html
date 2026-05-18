@@ -1,0 +1,827 @@
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #eef4f8;
+        color: #172033;
+    }
+
+    .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 6%;
+        background: #ffffff;
+        border-bottom: 1px solid #d8e2ef;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .brand {
+        margin: 0;
+        font-size: 28px;
+        color: #0f766e;
+    }
+
+    .nav-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .nav-btn,
+    .main-btn,
+    .question-number {
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .nav-btn {
+        padding: 10px 14px;
+        background: #ecfeff;
+        color: #0f766e;
+        border: 1px solid #99f6e4;
+    }
+
+    .nav-btn:hover {
+        background: #0f766e;
+        color: #ffffff;
+    }
+
+    .nav-btn:disabled,
+    .main-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+    .page {
+        width: min(1180px, 92%);
+        margin: 28px auto;
+    }
+
+    .hero {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 24px;
+        align-items: start;
+        margin-bottom: 20px;
+    }
+
+    .hero h2 {
+        margin: 0 0 12px;
+        font-size: 52px;
+        line-height: 1.05;
+        letter-spacing: 0;
+        color: #172033;
+    }
+
+    .hero p {
+        margin: 0;
+        font-size: 18px;
+        color: #52657a;
+    }
+
+    .stats {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .stat-box {
+        min-width: 104px;
+        padding: 14px;
+        background: #ffffff;
+        border: 1px solid #d8e2ef;
+        border-radius: 8px;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .stat-box strong {
+        display: block;
+        font-size: 28px;
+        color: #0f766e;
+    }
+
+    .stat-box span {
+        font-size: 14px;
+        color: #52657a;
+    }
+
+    .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 338px;
+        gap: 20px;
+    }
+
+    .quiz-card,
+    .side-card {
+        background: #ffffff;
+        border: 1px solid #d8e2ef;
+        border-radius: 8px;
+        box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+    }
+
+    .question {
+        display: none;
+    }
+
+    .question.active {
+        display: block;
+    }
+
+    .question-head {
+        padding: 28px 22px;
+        background: #e6f7f5;
+        border-bottom: 1px solid #d8e2ef;
+        border-radius: 8px 8px 0 0;
+    }
+
+    .question-meta {
+        display: flex;
+        gap: 18px;
+        margin-bottom: 20px;
+        color: #48617a;
+        font-size: 16px;
+    }
+
+    .question-meta strong {
+        color: #075e59;
+    }
+
+    .question h3 {
+        margin: 0;
+        font-size: 20px;
+        line-height: 1.45;
+        color: #020617;
+    }
+
+    .choices {
+        display: grid;
+        gap: 10px;
+        padding: 22px;
+    }
+
+    .choice {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 15px 16px;
+        background: #fbfdff;
+        border: 1px solid #d8e2ef;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .choice:hover {
+        border-color: #0f766e;
+        background: #f0fdfa;
+    }
+
+    .choice input {
+        width: 18px;
+        height: 18px;
+        accent-color: #0f766e;
+    }
+
+    .choice.correct {
+        border-color: #16a34a;
+        background: #ecfdf5;
+    }
+
+    .choice.wrong {
+        border-color: #dc2626;
+        background: #fef2f2;
+    }
+
+    .choice-letter {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: #eef2ff;
+        color: #1e3a8a;
+        font-weight: 800;
+    }
+
+    .answer-note {
+        margin-top: 12px;
+        padding: 12px 14px;
+        border-radius: 8px;
+        font-weight: 700;
+    }
+
+    .answer-note.correct {
+        color: #166534;
+        background: #dcfce7;
+    }
+
+    .answer-note.wrong {
+        color: #991b1b;
+        background: #fee2e2;
+    }
+
+    .actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 22px 22px;
+    }
+
+    .actions-left,
+    .actions-right {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .main-btn {
+        padding: 14px 18px;
+        font-size: 16px;
+        background: #0f766e;
+        color: #ffffff;
+    }
+
+    .main-btn:hover {
+        background: #115e59;
+    }
+
+    .main-btn.secondary {
+        background: #eef2f7;
+        color: #7a8593;
+    }
+
+    .main-btn.warning {
+        background: #fef3c7;
+        color: #854d0e;
+    }
+
+    .side-card {
+        padding: 18px;
+        margin-bottom: 16px;
+    }
+
+    .side-card h3 {
+        margin: 0 0 14px;
+        font-size: 22px;
+    }
+
+    .progress-line {
+        height: 13px;
+        margin-bottom: 14px;
+        background: #e6ebf3;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        width: 0%;
+        height: 100%;
+        background: #0f766e;
+    }
+
+    .result-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .result-item {
+        padding: 12px;
+        border: 1px solid #d8e2ef;
+        border-radius: 8px;
+        background: #fbfdff;
+    }
+
+    .result-item strong {
+        display: block;
+        font-size: 24px;
+        color: #0f766e;
+    }
+
+    .result-item span {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .question-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        max-height: 400px;
+        overflow: auto;
+        padding-right: 4px;
+    }
+
+    .question-number {
+        height: 40px;
+        background: #fbfdff;
+        border: 1px solid #d8e2ef;
+        color: #64748b;
+        font-size: 16px;
+    }
+
+    .question-number.active {
+        background: #0f766e;
+        color: #ffffff;
+        border-color: #0f766e;
+    }
+
+    .question-number.answered {
+        background: #ecfdf5;
+        color: #0f766e;
+        border-color: #99f6e4;
+    }
+
+    .question-number.correct {
+        background: #dcfce7;
+        color: #166534;
+        border-color: #86efac;
+    }
+
+    .question-number.wrong {
+        background: #fee2e2;
+        color: #991b1b;
+        border-color: #fca5a5;
+    }
+
+    .submitted-box {
+        width: min(640px, 92%);
+        margin: 80px auto;
+        padding: 34px;
+        text-align: center;
+        background: #ffffff;
+        border: 1px solid #d8e2ef;
+        border-radius: 10px;
+        box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+    }
+
+    .submitted-box h2 {
+        margin: 0;
+        font-size: 34px;
+        color: #0f766e;
+    }
+
+    @media (max-width: 900px) {
+        .hero,
+        .layout {
+            grid-template-columns: 1fr;
+        }
+
+        .hero h2 {
+            font-size: 36px;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .navbar {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 14px 5%;
+        }
+
+        .nav-buttons {
+            width: 100%;
+        }
+
+        .nav-btn {
+            flex: 1;
+        }
+
+        .actions {
+            flex-direction: column;
+        }
+
+        .actions-left,
+        .actions-right {
+            width: 100%;
+        }
+
+        .main-btn {
+            flex: 1;
+        }
+    }
+</style>
+
+<nav class="navbar">
+    <h1 class="brand">Quiz</h1>
+
+    <div class="nav-buttons">
+        <button type="button" class="nav-btn" id="shuffleQuestionsBtn" onclick="shuffleQuestions()">
+            Savollarni random qilish
+        </button>
+
+        <button type="button" class="nav-btn" id="shuffleChoicesBtn" onclick="shuffleChoices()">
+            Variantlarni random qilish
+        </button>
+
+        <button type="button" class="nav-btn" id="restoreQuestionsBtn" onclick="restoreQuestions()">
+            Asliga qaytarish
+        </button>
+    </div>
+</nav>
+
+<main class="page">
+    <section class="hero">
+        <div>
+            <h2>Differensial tenglamalar quiz testi</h2>
+            <p>
+                Variantlar tugma orqali aralashtiriladi. Natijani ko'rishda to'g'ri va xato javoblar ko'rsatiladi.
+            </p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <strong>{{ questions|length }}</strong>
+                <span>savol</span>
+            </div>
+
+            <div class="stat-box">
+                <strong>1</strong>
+                <span>boshlanish raqami</span>
+            </div>
+
+            <div class="stat-box">
+                <strong>{{ questions|length }}</strong>
+                <span>oxirgi raqam</span>
+            </div>
+        </div>
+    </section>
+
+    <form method="POST" class="layout" id="quizForm">
+        {% csrf_token %}
+
+        <section class="quiz-card">
+            <div id="questions-list">
+                {% for question in questions %}
+                    <div class="question" data-original-index="{{ forloop.counter0 }}">
+                        <div class="question-head">
+                            <div class="question-meta">
+                                <strong>
+                                    <span class="visible-number">{{ forloop.counter }}</span>-savol
+                                </strong>
+
+                                <span>
+                                    <span class="current-position">{{ forloop.counter }}</span>
+                                    /
+                                    {{ questions|length }}
+                                </span>
+                            </div>
+
+                            <h3>{{ question.text }}</h3>
+                        </div>
+
+                        <div class="choices">
+                            {% for choice in question.shuffled_choices %}
+                                <label class="choice"
+                                       data-original-index="{{ forloop.counter0 }}"
+                                       data-correct="{{ choice.is_correct|yesno:'true,false' }}">
+                                    <input type="radio"
+                                           name="{{ question.id }}"
+                                           value="{{ choice.id }}"
+                                           onchange="markAnswered()">
+
+                                    <span class="choice-letter"></span>
+                                    <span class="choice-text">{{ choice.text }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="actions">
+                <div class="actions-left">
+                    <button type="button" id="prevBtn" class="main-btn secondary" onclick="previousQuestion()">
+                        Oldingi
+                    </button>
+
+                    <button type="button" class="main-btn warning" onclick="restartQuiz()">
+                        Qayta boshlash
+                    </button>
+                </div>
+
+                <div class="actions-right">
+                    <button type="button" id="nextBtn" class="main-btn" onclick="nextQuestion()">
+                        Keyingi
+                    </button>
+
+                    <button type="button" class="main-btn" onclick="finishQuiz()">
+                        Natijani ko'rish
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <aside>
+            <div class="side-card">
+                <h3>Natija</h3>
+
+                <div class="progress-line">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <div class="result-grid">
+                    <div class="result-item">
+                        <strong id="answeredCount">0</strong>
+                        <span>ishlangan</span>
+                    </div>
+
+                    <div class="result-item">
+                        <strong id="correctCount">0</strong>
+                        <span>to'g'ri</span>
+                    </div>
+
+                    <div class="result-item">
+                        <strong id="wrongCount">0</strong>
+                        <span>xato</span>
+                    </div>
+
+                    <div class="result-item">
+                        <strong id="percentCount">0%</strong>
+                        <span>foiz</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="side-card">
+                <h3>Savollar</h3>
+                <div class="question-grid" id="questionGrid"></div>
+            </div>
+        </aside>
+    </form>
+</main>
+
+<script>
+    let currentIndex = 0;
+    let quizFinished = false;
+
+    function getQuestions() {
+        return Array.from(document.querySelectorAll(".question"));
+    }
+
+    function shuffleChildren(parent) {
+        const items = Array.from(parent.children);
+
+        for (let i = items.length - 1; i > 0; i--) {
+            const randomIndex = Math.floor(Math.random() * (i + 1));
+            [items[i], items[randomIndex]] = [items[randomIndex], items[i]];
+        }
+
+        items.forEach(item => parent.appendChild(item));
+    }
+
+    function updateChoiceLetters() {
+        document.querySelectorAll(".choices").forEach(choiceList => {
+            Array.from(choiceList.children).forEach((choice, index) => {
+                choice.querySelector(".choice-letter").textContent = String.fromCharCode(65 + index);
+            });
+        });
+    }
+
+    function showQuestion(index) {
+        const questions = getQuestions();
+
+        if (!questions.length) return;
+
+        currentIndex = Math.max(0, Math.min(index, questions.length - 1));
+
+        questions.forEach((question, questionIndex) => {
+            question.classList.toggle("active", questionIndex === currentIndex);
+
+            const currentPosition = question.querySelector(".current-position");
+            if (currentPosition) {
+                currentPosition.textContent = questionIndex + 1;
+            }
+        });
+
+        updateNavigationButtons();
+        renderQuestionButtons();
+    }
+
+    function updateNavigationButtons() {
+        const questions = getQuestions();
+        const prevBtn = document.getElementById("prevBtn");
+        const nextBtn = document.getElementById("nextBtn");
+
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === questions.length - 1;
+    }
+
+    function nextQuestion() {
+        const questions = getQuestions();
+
+        if (currentIndex < questions.length - 1) {
+            showQuestion(currentIndex + 1);
+        }
+    }
+
+    function previousQuestion() {
+        if (currentIndex > 0) {
+            showQuestion(currentIndex - 1);
+        }
+    }
+
+    function shuffleQuestions() {
+        if (quizFinished) return;
+
+        const questionsList = document.getElementById("questions-list");
+        shuffleChildren(questionsList);
+        showQuestion(0);
+    }
+
+    function restoreQuestions() {
+        if (quizFinished) return;
+
+        const questionsList = document.getElementById("questions-list");
+
+        getQuestions()
+            .sort((a, b) => Number(a.dataset.originalIndex) - Number(b.dataset.originalIndex))
+            .forEach(question => questionsList.appendChild(question));
+
+        showQuestion(0);
+    }
+
+    function shuffleChoices() {
+        if (quizFinished) return;
+
+        document.querySelectorAll(".choices").forEach(choiceList => {
+            shuffleChildren(choiceList);
+        });
+
+        updateChoiceLetters();
+    }
+
+    function restartQuiz() {
+        quizFinished = false;
+
+        document.querySelectorAll("input[type='radio']").forEach(input => {
+            input.checked = false;
+            input.disabled = false;
+        });
+
+        document.querySelectorAll(".choice").forEach(choice => {
+            choice.classList.remove("correct", "wrong");
+        });
+
+        document.querySelectorAll(".answer-note").forEach(note => {
+            note.remove();
+        });
+
+        document.getElementById("shuffleQuestionsBtn").disabled = false;
+        document.getElementById("shuffleChoicesBtn").disabled = false;
+        document.getElementById("restoreQuestionsBtn").disabled = false;
+
+        restoreQuestions();
+        markAnswered();
+    }
+
+    function getQuestionStatus(question) {
+        const checkedChoice = question.querySelector("input[type='radio']:checked")?.closest(".choice");
+        const correctChoice = question.querySelector(".choice[data-correct='true']");
+
+        if (!checkedChoice) return "empty";
+
+        return checkedChoice === correctChoice ? "correct" : "wrong";
+    }
+
+    function markAnswered() {
+        const questions = getQuestions();
+        let answered = 0;
+        let correct = 0;
+        let wrong = 0;
+
+        questions.forEach(question => {
+            const status = getQuestionStatus(question);
+
+            if (status !== "empty") answered++;
+            if (status === "correct") correct++;
+            if (status === "wrong") wrong++;
+        });
+
+        const percent = questions.length ? Math.round((correct / questions.length) * 100) : 0;
+
+        document.getElementById("answeredCount").textContent = answered;
+        document.getElementById("correctCount").textContent = correct;
+        document.getElementById("wrongCount").textContent = wrong;
+        document.getElementById("percentCount").textContent = percent + "%";
+        document.getElementById("progressFill").style.width = percent + "%";
+
+        renderQuestionButtons();
+    }
+
+    function finishQuiz() {
+        quizFinished = true;
+
+        document.getElementById("shuffleQuestionsBtn").disabled = true;
+        document.getElementById("shuffleChoicesBtn").disabled = true;
+        document.getElementById("restoreQuestionsBtn").disabled = true;
+
+        getQuestions().forEach(question => {
+            const checkedChoice = question.querySelector("input[type='radio']:checked")?.closest(".choice");
+            const correctChoice = question.querySelector(".choice[data-correct='true']");
+
+            question.querySelectorAll("input[type='radio']").forEach(input => {
+                input.disabled = true;
+            });
+
+            question.querySelectorAll(".choice").forEach(choice => {
+                choice.classList.remove("correct", "wrong");
+            });
+
+            question.querySelectorAll(".answer-note").forEach(note => {
+                note.remove();
+            });
+
+            if (correctChoice) {
+                correctChoice.classList.add("correct");
+            }
+
+            if (checkedChoice && checkedChoice !== correctChoice) {
+                checkedChoice.classList.add("wrong");
+
+                const note = document.createElement("div");
+                note.className = "answer-note wrong";
+                note.textContent = "Xato javob. To'g'ri javob: " + correctChoice.querySelector(".choice-text").textContent;
+                question.querySelector(".choices").appendChild(note);
+            }
+
+            if (checkedChoice && checkedChoice === correctChoice) {
+                const note = document.createElement("div");
+                note.className = "answer-note correct";
+                note.textContent = "To'g'ri javob belgilandi.";
+                question.querySelector(".choices").appendChild(note);
+            }
+
+            if (!checkedChoice && correctChoice) {
+                const note = document.createElement("div");
+                note.className = "answer-note wrong";
+                note.textContent = "Javob belgilanmagan. To'g'ri javob: " + correctChoice.querySelector(".choice-text").textContent;
+                question.querySelector(".choices").appendChild(note);
+            }
+        });
+
+        markAnswered();
+        showQuestion(currentIndex);
+    }
+
+    function renderQuestionButtons() {
+        const grid = document.getElementById("questionGrid");
+        const questions = getQuestions();
+
+        if (!grid) return;
+
+        grid.innerHTML = "";
+
+        questions.forEach((question, index) => {
+            const button = document.createElement("button");
+            const originalNumber = Number(question.dataset.originalIndex) + 1;
+            const status = getQuestionStatus(question);
+
+            button.type = "button";
+            button.textContent = originalNumber;
+            button.className = "question-number";
+
+            if (index === currentIndex) {
+                button.classList.add("active");
+            }
+
+            if (quizFinished && status === "correct") {
+                button.classList.add("correct");
+            }
+
+            if (quizFinished && status === "wrong") {
+                button.classList.add("wrong");
+            }
+
+            if (!quizFinished && status !== "empty") {
+                button.classList.add("answered");
+            }
+
+            button.onclick = function () {
+                showQuestion(index);
+            };
+
+            grid.appendChild(button);
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        updateChoiceLetters();
+        showQuestion(0);
+        markAnswered();
+    });
+</script>
